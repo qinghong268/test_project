@@ -16,4 +16,30 @@ public class EmployeeService {
     public List<Employee> listAll() {
         return employeeMapper.findAll();
     }
+
+    public Employee getById(Integer id) {
+        Employee employee = employeeMapper.findById(id);
+        if (employee == null) {
+            throw new IllegalArgumentException("Employee not found: " + id);
+        }
+        return employee;
+    }
+
+    public Employee add(Employee employee) {
+        if (employee.getName() == null || employee.getName().isEmpty()) {
+            throw new IllegalArgumentException("Name is required");
+        }
+        Employee existing = employeeMapper.findByName(employee.getName());
+        if (existing != null) {
+            throw new IllegalArgumentException("Employee name already exists: " + employee.getName());
+        }
+        if (employee.getScore() == null) {
+            employee.setScore(0);
+        }
+        if (employee.getScore() < 0) {
+            throw new IllegalArgumentException("Score must be greater than 0");
+        }
+        employeeMapper.insert(employee);
+        return employee;
+    }
 }

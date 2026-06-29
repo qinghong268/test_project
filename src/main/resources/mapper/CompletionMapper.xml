@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.checkin.mapper.CompletionMapper">
+    <select id="findAll" resultType="com.example.checkin.entity.Completion">
+        SELECT id, employee_id, task_id FROM completions
+    </select>
+
+    <select id="findExisting" resultType="com.example.checkin.entity.Completion">
+        SELECT id, employee_id, task_id
+        FROM completions
+        WHERE employee_id = #{employeeId} AND task_id = #{taskId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO completions (employee_id, task_id) VALUES (#{employeeId}, #{taskId})
+    </insert>
+</mapper>
