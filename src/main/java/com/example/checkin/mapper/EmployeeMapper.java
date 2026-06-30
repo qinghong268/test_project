@@ -13,4 +13,6 @@ public interface EmployeeMapper {
     Employee findByName(String name);
 
     void insert(Employee employee);
+
+    void updateScore(Employee employee);
 }

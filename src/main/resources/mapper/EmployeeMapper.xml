@@ -14,4 +14,7 @@
     <insert id="insert" parameterType="com.example.checkin.entity.Employee" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO employee (name,score) VALUES (#{name},#{score})
     </insert>
+    <update id="updateScore" parameterType="com.example.checkin.entity.Employee">
+        UPDATE employee SET score = #{score} WHERE id = #{id}
+    </update>
 </mapper>

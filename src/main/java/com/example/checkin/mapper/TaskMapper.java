@@ -7,4 +7,6 @@ import java.util.List;
 @Mapper
 public interface TaskMapper {
     List<Task> findAll();
+
+    Task findById(Integer id);
 }

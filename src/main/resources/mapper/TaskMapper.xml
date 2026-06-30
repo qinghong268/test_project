@@ -5,4 +5,7 @@
     <select id="findAll" resultType="com.example.checkin.entity.Task">
         SELECT id, name, score FROM tasks
     </select>
+    <select id="findById" resultType="com.example.checkin.entity.Task">
+        SELECT id, name, score FROM tasks WHERE id = #{id}
+    </select>
 </mapper>
