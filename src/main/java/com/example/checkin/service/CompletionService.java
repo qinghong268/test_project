@@ -9,17 +9,24 @@ import com.example.checkin.mapper.TaskMapper;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import java.util.concurrent.TimeUnit;
+import com.example.checkin.mq.TaskCompletedProducer;
 
 @Service
 public class CompletionService {
     private final CompletionMapper completionMapper;
     private final EmployeeMapper employeeMapper;
     private final TaskMapper taskMapper;
+    private final StringRedisTemplate stringRedisTemplate;
+    private final TaskCompletedProducer taskCompletedProducer;
 
-    public CompletionService(CompletionMapper completionMapper,EmployeeMapper employeeMapper, TaskMapper taskMapper) {
+    public CompletionService(CompletionMapper completionMapper,EmployeeMapper employeeMapper, TaskMapper taskMapper, StringRedisTemplate stringRedisTemplate, TaskCompletedProducer taskCompletedProducer) {
         this.completionMapper = completionMapper;
         this.employeeMapper = employeeMapper;
         this.taskMapper = taskMapper;
+        this.stringRedisTemplate = stringRedisTemplate;
+        this.taskCompletedProducer = taskCompletedProducer;
     }
 
     public List<Completion> listAll() {
@@ -43,10 +50,20 @@ public class CompletionService {
         if (existing != null) {
             throw new IllegalArgumentException("This task is already completed by the employee");
         }
+        String lockKey = "lock:checkin:" + completion.getEmployeeId();
+        Boolean locked = stringRedisTemplate.opsForValue().setIfAbsent(lockKey, "1", 10, TimeUnit.SECONDS);
+        if (locked == null || !locked) {
+            throw new IllegalStateException("Failed to acquire lock");
+        }
+        try {
         completionMapper.insert(completion);
         int currentScore = employee.getScore() == null ? 0 : employee.getScore();
         employee.setScore(currentScore + task.getScore());
         employeeMapper.updateScore(employee);
+        taskCompletedProducer.send(completion.getEmployeeId(), completion.getTaskId());
         return completion;
+        } finally {
+            stringRedisTemplate.delete(lockKey);
+        }
     }
 }
